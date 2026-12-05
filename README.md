@@ -1,0 +1,166 @@
+# サウコレ！スタンプラリー（プロトタイプ）
+
+サウナコレクション（サウコレ！）のスタンプラリー・プラットフォーム。エキタグのように、プラットフォームの上でいろいろなキャンペーンが走る形。
+
+- **ふだん**：全国のサウナをめぐって、施設の近く（半径300m）にいれば**位置情報だけ**でスタンプを押せる。1施設1つ、スタンプ帳に集まる
+- **キャンペーン**：対象施設・期間・特典を決めて走らせる。景品が関わるので、**施設のQRコード**で押す（2026-12-05 本人決定：位置情報は使わず、QRを読み取るだけで貯まる）。キャンペーンごとに1施設1つ。押したスタンプはスタンプ帳（コレクション）にも入る
+- キャンペーンは `campaigns.json` に追加する。最初のキャンペーンは「雲上整眠 サウナスタンプラリー」（ブレインスリープ、2027/1/25〜4月末）
+
+キャンペーンの画面は `#camp/<キャンペーンID>`（例：`#camp/unjo-seimin-2027`）。リリースや告知にはこのURLを載せる。対象施設の地図と30枠のスタンプカード、特典が出る。
+
+## 雲上整眠キャンペーン：12/2 MTGの要望と反映
+
+| 要望（ブレインスリープ様） | 反映 |
+|---|---|
+| 参加施設を「行く前に」確認できる場所がほしい | キャンペーン画面に対象施設の地図。「地図」タブでキャンペーンを選ぶと一覧も。登録なしで見られる |
+| 獲得数が分かり、溜まっている感がほしい（LINEショップカード、枠30個） | キャンペーン画面に30枠のカード。押した順に埋まり、特典の段階の枠に印 |
+| 施設の位置は固定して丸を小さく（竹内さん案） | 「スタンプ帳」は施設の位置を固定した小さな丸の一覧。「押した順」にも切り替え可 |
+| 1施設1スタンプ | キャンペーンごとに1施設1つ |
+| 参加用QRと施設QRが分かれていて参加しづらかった | 登録なし。施設のQRを1回読めば押せる |
+| 開始は1月25日、4月末まで | `campaigns.json` の start / end。開始前は対象施設の確認だけ |
+
+QR POPのURLは `?c=<キャンペーンID>&s=<施設ID>.<鍵>`、印刷用は `qr.html`（キャンペーンを選んでA4に6枚ずつ）。
+
+JR東日本「エキタグ」を参考に、サウナ施設を巡ってデジタルスタンプを集めるWebアプリ。
+デザインはサウコレ！（sauna-collection.vercel.app）の紺×水色・Noto Sans JPに合わせている。
+
+- 公開URL：https://rally.hidane.ne.jp/ （旧URL https://skakeru.github.io/kakeru_suzuki/sauna-rally/ からは自動で転送）
+- デモで試す：https://rally.hidane.ne.jp/?demo=1 （施設を選ぶとその場所にいることにできる）
+
+## エキタグとの違い
+
+| | エキタグ | このアプリ |
+|---|---|---|
+| 押し方 | 駅のNFCタグにスマホをタッチ | 施設の半径300m以内で現在地を取得して押す（タグ設置なし） |
+| スタンプ | 駅ごとのデザイン | 施設ごとに自動生成（地方ごとにインク色が違う） |
+| 集め方 | 路線・エリアごとのスタンプ帳 | 地方ごとのスタンプ帳、施設数で特典の段階 |
+
+## 押せる条件（不正対策）
+
+`index.html` の `RULES`・`campaigns.json` と `supabase/schema.sql` の `stamp_checkin()` で同じルールを持つ。
+
+- キャンペーンのスタンプは、施設のQRを読み取ると、現在地を確かめて押される（`campaigns.json` の checkin："qr+gps"、radius：1000）。位置チェックは出回ったQRを遠くから使わせないためだけなので、半径1km・精度±1000mまで・誤差は最大500mまで考慮（2026-12-05 本人指示）。"qr"＝QRだけにもできる
+- ふだんのスタンプ（位置情報だけ）は下の条件
+- 施設から半径300m以内（位置の誤差は最大50mまで考慮。2026-12-05 本人指示で150m→300m）
+- 位置の精度が±150m以内、取得から2分以内
+- 同じ施設は1つ（キャンペーンのスタンプはキャンペーンごとに1つ）
+- キャンペーンは開催期間内だけ
+- 1日10個まで
+- 前回の押印地点から時速250kmを超える移動は無効
+
+## ファイル
+
+- `index.html` … アプリ本体（ビルド不要の1ファイル）
+- `facilities.json` … 433施設（2026-12-05）。項目 `source`：`bs`（ブレインスリープ設置・99件）／`saucolle`（サウコレ！で紹介・369件、うち35件はBSと重複）。`geo`：座標の出どころ。`bs`＝ブレインスリープサウナMAPの座標（2026-11-21取得）、`addr`＝投稿の住所を国土地理院の住所検索APIで変換し番地まで一致（255件）、`area`＝町・字までしか一致しない（79件）。`area` の施設は `pending: true` で、地図にピンを出さず、スタンプも押せない（一覧には「位置確認中」で出る）。航空写真で位置を確かめたら座標を直し、`geo:"checked"` にして `pending` を外す
+- トップはキャンペーンのバナー（カルーセル）。バナーは `campaigns.json` の `banner`（背景・文字色・アクセント・上の小見出し）から描く。星野リゾートサウナコレクション・京浜東北線サウナコレクションは過去・開催中のHIDANEのラリーを仮掲載（実際はLINEショップカードで実施）
+- 地図は、現在地があれば半径5km（5施設未満なら5施設入るまで広げる）を最初に表示
+- スタンプ帳は地方で絞り込み、都道府県ごとに表示（`facilities.json` の `pref`）。紹介投稿のURLは `ig`（Instagram API連携シートの投稿URL）
+- `campaigns.json` … キャンペーン（名称・期間・押し方・対象施設 "all" か施設IDの配列・特典の段階）。雲上整眠はブレインスリープ設置の99施設（f001〜f099）だけが対象
+- `qr-keys.json` … 施設ごとのQRの鍵（ブラウザ内モード用。本番はSupabaseの `facility_keys` だけに置き、公開しない）
+- `qr.html` … QR POPの印刷用ページ（A4に6枚）
+- `admin.html` … スタンプラリー設定ページ（キャンペーンの編集・景品の応募・運営メンバー）
+- `supabase/schema.sql` … サーバー側の押印判定（テーブル・RLS・`stamp_checkin` 関数）
+- `supabase/seed.sql` … 施設データの投入
+- `config.example.js` … Supabaseを使うときの設定例
+
+## 2つの動き方
+
+1. **config.js なし（いまの状態）**：判定も記録もブラウザ内。動きとデザインを確かめるためのモード。
+2. **config.js あり**：Supabaseの匿名ログインでユーザーを作り、押印の判定と記録をサーバー（`stamp_checkin`）で行う。
+   Supabaseで `schema.sql` → `seed.sql`（施設・QRの鍵・キャンペーン）を実行し、Authentication で Anonymous sign-ins を有効にしてから、
+   `config.example.js` を `config.js` にコピーしてURLとanon keyを入れる。
+
+## ログイン（LINE / Google）
+
+最初はログインなし（Supabaseの匿名ユーザー）で押せる。スタンプを残したいとき・景品の抽選に応募するときに、LINEかGoogleでログインすると、それまでのスタンプが引き継がれる。
+
+- 画面：「あそびかた」タブのアカウント欄、スタンプ帳の上（匿名でスタンプがあるとき）、キャンペーンで抽選の段階に届いたとき
+- 引き継ぎの流れ（`index.html` の `SERVER.login` / `afterRedirect`、`schema.sql` の `begin_merge` / `finish_merge`）
+  1. 匿名のまま `linkIdentity`：そのLINE/Googleがまだ使われていなければ、同じユーザーのまま本登録になる（スタンプはそのまま）
+  2. すでに別の端末で使ったLINE/Googleなら、そのアカウントでログインし直し、匿名のうちに発行した合言葉（1時間有効）で匿名のスタンプを移す。同じ施設のスタンプが両方にあれば先に押した方を残す。空になった匿名ユーザーは消す
+- ログアウトすると新しい匿名ユーザーになる（同じLINE/Googleでログインし直せば戻る）
+- 押印（`stamp_checkin`）は匿名でもできる。ログイン必須にはしていない
+
+### いまの設定（2026-12-05）
+
+- Supabase：プロジェクト `sauna-rally`（東京、HIDANE's Org・無料プラン）。`config.js` に URL と publishable key（公開してよい鍵）
+- Google：Google Cloud プロジェクト `sauna-collection-rally` の OAuth クライアント（ウェブ）。同意画面は「本番環境」に公開済み（2026-12-05）。ブランディングにホームページ・プライバシーポリシー（`privacy.html`）・承認済みドメイン `hidane.ne.jp` を登録（2026-12 に rally.hidane.ne.jp へ移行）。基本スコープ（openid・email・profile）だけなので審査は不要
+- LINE：LINE Developers のプロバイダー「サウナコレクション」（ID 2005319829、公式アカウントと同じ）の LINEログインチャネル「サウナコレクション」（チャネルID 2013011337）。Supabase には Custom OAuth2（手動設定）`custom:line` で登録（OIDC自動検出はLINEのIDトークンがHS256のため失敗する。Issuer `https://access.line.me`、scope `openid, profile`、メールなしユーザーを許可）。コールバックURLは `https://honchcusqpeeqljikcxd.supabase.co/auth/v1/callback`。チャネルは「公開済み」（2026-12-05）
+
+### 設定手順（Supabase・LINE・Google）
+
+1. Supabase：SQL Editorで `schema.sql` を流し直す（`merge_tokens`・`begin_merge`・`finish_merge` が増える）
+2. Supabase → Authentication → Sign In / Providers：**Allow anonymous sign-ins** と **Allow manual linking** をオン
+3. Supabase → Authentication → URL Configuration：Site URL を `https://rally.hidane.ne.jp/`、Redirect URLs に `https://rally.hidane.ne.jp/**` を追加
+4. Google：Google Cloud Console → APIの認証情報 → OAuthクライアントID（ウェブアプリ）を作り、承認済みのリダイレクトURIに `https://<プロジェクト>.supabase.co/auth/v1/callback` を入れる。クライアントIDとシークレットを Supabase の Providers → Google に入れて有効化。OAuth同意画面は「本番環境」に公開する
+5. LINE：LINE Developers で「LINEログイン」チャネル（ウェブアプリ）を作り、OpenID Connect の「メールアドレス取得権限」を申請（任意）。チャネルを「公開済み」にする
+6. Supabase → Authentication → Providers → New Provider（Custom OAuth/OIDC）：識別子 `custom:line`、Auto-discovery（OIDC）、Issuer URL `https://access.line.me`、LINEのチャネルIDとチャネルシークレット、スコープ `openid profile`（メール権限があれば `email` も）。表示される Callback URL を LINE のチャネルの「コールバックURL」に入れる
+7. `config.example.js` を `config.js` にコピーして URL・anon key を入れる（`lineProvider` は 6 の識別子）
+
+LINEのIDトークンの検証でうまくいかないときは、6を Auto-discovery ではなく OAuth2 の手動設定（authorization `https://access.line.me/oauth2/v2.1/authorize`、token `https://api.line.me/oauth2/v2.1/token`、userinfo `https://api.line.me/oauth2/v2.1/userinfo`）に切り替える。
+
+## 景品の応募（全員プレゼント・抽選）
+
+キャンペーンの特典（`campaigns.json` の `tiers`）は3種類。`kind`：
+
+- `handout` … 施設の受付で手渡し（応募なし。画面を見せる）
+- `gift` … 条件の数に届いて応募した**全員**に発送
+- `lottery` … 条件の数に届いて応募した人から**抽選**（`winners`＝当選数の目安、運営ページの初期値）
+
+キャンペーンごとに `applyUntil`（応募の締め切り。なければ `end`）と `apply`（`false` ならこのアプリでは応募を受け付けない。星野リゾート・京浜東北線の仮掲載はfalse）。値は `supabase/seed.sql` の `campaign_tiers`・`campaigns.apply_open / apply_until` と同じにする。
+
+- **応募する人**：キャンペーン画面の「景品の応募」で「応募する」。LINEかGoogleでのログインと、プロフィール（マイページ → プロフィール編集、`#my/profile`）のお名前・電話・郵便番号・都道府県・住所が必要。応募した時点のプロフィールを `prize_entries` に写して残す。抽選前なら取り消せる。結果（当選・落選・発送済み）はキャンペーン画面に出る
+- **サーバー**：`apply_prize()` がログイン・期間・スタンプ数・プロフィールを確かめて登録（同じ特典は1人1回）。`prize_entries` は本人と運営（`admins`）だけが読める（RLS）
+- **運営ページ** `admin.html`（https://rally.hidane.ne.jp/admin.html ）：応募の一覧、状態ごとの件数、抽選（未抽選の応募から指定数を無作為に当選、残りは落選。やり直し可）、発送済み・取り消し・メモ、CSVダウンロード（Excelで開けるBOM付きUTF-8）
+- **運営メンバー**：運営ページの「運営メンバー」に会社のメンバーの**Googleアカウントのメール**を追加すると、その人がGoogleでログインして運営ページを使える。権限は「管理者」（メンバーの追加・削除もできる）と「メンバー」（応募の確認・抽選・CSV）。外すとすぐ使えなくなる。メールは確認済みのもの（Googleログイン）だけ照合する
+- **最初の管理者**：SQL Editor で `insert into public.admin_members (email, role) values ('<Googleのメール>', 'owner');`。メールのないLINEアカウントは `insert into public.admins (user_id) values ('<ユーザーID>');`（運営ページを開くとIDが出る）
+- Googleログインが「テスト中」の間は、Google Cloud のOAuth同意画面の「テストユーザー」に追加した人だけがログインできる。メンバーを増やすときはテストユーザーにも追加するか、同意画面を公開する
+- 本番DBへの反映：`supabase/migrations/2026-12-05-prize-entries.sql` を SQL Editor で1回実行（プロフィールの `2026-12-05-profiles.sql` の後）
+
+## 公開URL（rally.hidane.ne.jp）
+
+- 編集するのはこれまでどおりこのフォルダ（`skakeru/kakeru_suzuki` の `sauna-rally/`）。master にマージすると、GitHub Actions（`.github/workflows/deploy-sauna-rally.yml`）が中身を公開用リポジトリ `skakeru/sauna-rally` の main にコピーし、GitHub Pages が https://rally.hidane.ne.jp/ で配信する
+- 公開用リポジトリを分けた理由：`kakeru_suzuki` の GitHub Pages はホームページ（skakeru.github.io/kakeru_suzuki/）で、独自ドメインはリポジトリ単位でしか付けられないため。URLを `/sauna-rally/` なしの短い形にしてQRも細かくしない
+- `CNAME`（rally.hidane.ne.jp）と `.nojekyll` はこのフォルダに置き、公開用リポジトリにもそのままコピーされる
+- コピーに使う鍵：`skakeru/sauna-rally` → Settings → Deploy keys に書き込み可の公開鍵、`skakeru/kakeru_suzuki` → Settings → Secrets and variables → Actions に `SAUNA_RALLY_DEPLOY_KEY`（その秘密鍵）
+- `skakeru/sauna-rally` → Settings → Pages：Source は「Deploy from a branch」main / (root)、Custom domain は rally.hidane.ne.jp、Enforce HTTPS をオン
+- DNS（hidane.ne.jp はエックスサーバーのネームサーバー）：`rally` の CNAME を `skakeru.github.io` に向ける
+- 旧URL（skakeru.github.io/kakeru_suzuki/sauna-rally/…）を開くと、各ページ先頭のスクリプトが同じパス・クエリ（`?c=&s=` のQRも）のまま rally.hidane.ne.jp へ転送する
+- ブラウザの保存領域（匿名ユーザーのログイン状態・デモの記録）はドメインごとに別。旧URLで匿名のまま押したスタンプは新URLには引き継がれない（LINE/Googleでログインしていれば、新URLで同じアカウントにログインすれば戻る）
+- ログインの戻り先：Supabase の URL Configuration（Site URL・Redirect URLs）。Google・LINE のコールバックは Supabase の URL なので変更不要。Google の同意画面のホームページ・プライバシーポリシーURL・承認済みドメインは新URLに合わせる
+
+## スタンプラリー設定ページ（admin.html）
+
+https://rally.hidane.ne.jp/admin.html 。運営メンバーがGoogle（またはLINE）でログインして使う。タブは3つ。
+
+- **キャンペーン**：一覧と編集。名称・説明・主催・期間（日本時間）・公開／下書き・表示順・押し方（QR＋位置情報／QRだけ、範囲m）・カード枠数・対象施設（全施設／施設を選ぶ、BS設置施設を一括選択）・特典（必要な数・名前・受付で手渡し／全員に発送／抽選・当選数）・応募の受付と締め切り・バナー（画像をアップロードすると1200px幅のJPEGにして Supabase Storage `campaign-images` に置く）。保存するとアプリにすぐ出る。スタンプや応募があるキャンペーンは消せない（下書きにする）
+- **景品の応募**：一覧・抽選・発送済み・CSV
+- **運営メンバー**：Googleのメールで追加・削除（管理者のみ）
+
+キャンペーンの正本は Supabase（`campaigns`・`campaign_facilities`・`campaign_tiers`、画面用の項目は `campaigns.config`）。アプリと `qr.html` は `campaign_list()` で読む。`campaigns.json` はサーバーにつながらないとき（お試し版）の予備で、設定ページの変更は反映されない。QRの鍵は保存時に、鍵のない対象施設へ自動で作る。`qr.html` は設定ページと同じブラウザで運営としてログインしていれば、サーバーの設定と鍵で印刷する。本番DBへの反映は `supabase/migrations/2026-12-05-campaign-settings.sql`。
+
+## 次の候補・未確定
+
+- 参加施設（12/18確定・最大100）に `facilities.json` と鍵を差し替え、`qr.html` でQR POPを印刷
+- 特典の段階と内容（いまは例：3個ステッカー手渡し／10・20・30個は抽選）、当選数、応募の締め切り（いまは終了日と同じ4/30）
+- キャンペーンの名称（仮称）
+- Supabaseに以前の schema.sql を入れていたら、stamps テーブルを作り直す（列と一意制約が変わった）
+- 本番公開前に `qr-keys.json` を公開ページから外し、鍵はSupabaseだけに置く
+- 施設ごとのスタンプデザイン差し替え、管理画面（施設追加・半径調整・試行ログの確認）
+
+## 施設の追加（サウコレ！紹介施設）
+
+サウコレ！で紹介した施設は、スタンプラリーにも載る（紹介されることが、施設にとっての掲載メリットになる）。
+
+1. Instagram API連携シート「投稿一覧_API」のキャプションから施設名・住所を取り出す（作業用シート「スタンプラリー施設候補」）
+2. 住所を国土地理院の住所検索API（`https://msearch.gsi.go.jp/address-search/AddressSearch?q=`）で緯度経度にする。番地まで一致すれば `geo:"addr"`、町・字までなら `geo:"area"`＋`pending:true`
+3. 既存施設と名前で重複を確かめ、`facilities.json` に追記して `supabase/seed.sql` を作り直す
+4. `pending` の施設は地理院地図の航空写真で建物の位置にピンを直し、公開する
+
+サウナイキタイのデータは利用規約（第10条(9)）でアプリへの利用が禁止されているため使わない。
+
+## キャンペーンのキービジュアル（`img/kv/`、1200×600）
+
+- `unjo-seimin-2027.jpg`：Drive「雲上整眠_リサイズ-01.png」（ブレインスリープ×TOTONOW のビジュアル）から題字・イラストを組み直し
+- `hoshino-sauna-collection.jpg`：Drive「【星野リゾート】星野リゾートサウナコレクション.jpg」（プレスリリース画像）を2:1に切り抜き
+- `keihin-tohoku-sauna-collection.jpg`：Drive「横型」（京浜東北線サウナコレクションのポスター・概要）からロゴ・日付・写真を組み直し
