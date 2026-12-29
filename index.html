@@ -171,6 +171,11 @@ main.wrap{margin-top:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom,
 .region-head:first-child{margin-top:4px}
 
 .search{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;background:#fff;color:var(--ink)}
+.sbox{position:relative;margin-bottom:10px}
+.sbox>svg{position:absolute;left:13px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--navy);pointer-events:none}
+.sbox .search{font-size:16px;padding:13px 46px 13px 42px;border:2px solid var(--navy);-webkit-appearance:none;appearance:none} /* 16px未満だとiPhoneで入力時に画面が拡大する */
+.sbox .search::-webkit-search-cancel-button{display:none}
+.sbox button{position:absolute;right:2px;top:50%;width:44px;height:44px;transform:translateY(-50%);appearance:none;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
 
 /* rules */
 .rule-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
@@ -218,6 +223,7 @@ select{font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px
 .get{position:fixed;inset:0;z-index:60;background:rgba(13,43,107,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;text-align:center;padding:24px max(24px,env(safe-area-inset-left,0px));animation:fade .2s ease}
 .get .paper{background:#FBFAF6;border-radius:20px;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
 .get .paper svg{width:220px;height:220px;display:block;animation:slam .55s cubic-bezier(.3,1.6,.5,1) both .15s}
+.get .gcard{width:100%;max-width:360px}.get .gcard .fcard{margin:0;border:0;box-shadow:0 20px 40px rgba(0,0,0,.25)}
 .get .head{font-size:13px;letter-spacing:.2em;color:var(--sky);font-weight:700}
 .get .title{font-size:24px;font-weight:900;line-height:1.3;max-width:320px}
 @keyframes slam{0%{transform:scale(2.4) rotate(-18deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(var(--rot,0deg));opacity:1}}
@@ -285,7 +291,19 @@ select{font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px
 .cal .d.sel{background:#1F6FB2}
 .cal-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.cal-h b{font-size:16px;color:var(--navy)}
 .cal-h button{appearance:none;border:1px solid var(--line);background:#fff;border-radius:10px;width:44px;height:44px;font:inherit;font-weight:900;color:var(--navy);cursor:pointer}.cal-h button:disabled{opacity:.35;cursor:default}
-.vlist{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}.vlist span{font-size:12px;font-weight:700;background:var(--sky-soft);color:var(--navy);border-radius:999px;padding:3px 10px}
+/* 施設ごとのスタンプカード（来た日ごとに1個、10個で1枚） */
+.fcard{background:#FBFAF6;border:1.5px solid var(--navy);border-radius:16px;padding:12px;margin-top:12px;color:var(--ink);text-align:left}
+.fcard-h{display:flex;align-items:center;gap:8px;border-bottom:1.5px dashed var(--line);padding-bottom:8px;margin-bottom:10px}
+.fcard-h .nm{font-weight:900;font-size:14px;color:var(--navy);line-height:1.35;min-width:0;overflow-wrap:anywhere}
+.fcard-h .no{margin-left:auto;flex:none;text-align:right;font-size:11px;color:var(--muted);line-height:1.3}.fcard-h .no b{font-size:18px;color:var(--navy)}
+button.fcard-h{appearance:none;background:none;border-width:0 0 1.5px;font:inherit;width:100%;text-align:left;padding:0 0 8px;cursor:pointer}
+.fslots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 4px}
+.fslot{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--ink);line-height:1.3;white-space:nowrap}
+.fslot svg{width:100%;max-width:64px;height:auto;aspect-ratio:1;display:block}
+.fslot .em{width:88%;max-width:56px;aspect-ratio:1;margin:4% 0;border-radius:50%;border:2px dashed #C3CCD9;display:grid;place-items:center;font-size:15px;color:#66748C;box-sizing:border-box}
+.fslot.none{color:var(--muted);font-weight:500}
+.fslot.fresh svg{animation:slam .55s cubic-bezier(.3,1.6,.5,1) both .5s}
+.fcard-old{margin-top:8px}.fcard-old summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--navy);padding:12px 0;text-align:center}
 .vcount{text-align:center;margin-top:10px;font-size:14px}.vcount b{font-size:26px;font-weight:900;color:var(--navy)}
 .mystats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .mystats div{background:var(--sky-soft);border-radius:12px;padding:10px 4px}
@@ -378,6 +396,7 @@ select{font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px
 /* stamp book（施設の位置を固定、小さな丸で全施設） */
 .seg{display:inline-flex;background:#EEF2F7;border-radius:999px;padding:3px;gap:2px}
 .seg button{appearance:none;border:0;background:none;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+.seg4{display:flex}.seg4 button{flex:1 1 auto;padding:6px 4px;white-space:nowrap}
 .seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(13,43,107,.12)}
 .mgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;margin-top:10px}
 @media (min-width:480px){.mgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
@@ -453,7 +472,7 @@ select{font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px
     <button class="tab on" data-view="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>TOP</button>
     <button class="tab" data-view="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><circle cx="12" cy="10" r="3.2"/></svg>スタンプ帳</button>
     <button class="tab" data-view="camp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z"/></svg>キャンペーン</button>
-    <button class="tab" data-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>地図</button>
+    <button class="tab" data-view="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>検索</button>
     <button class="tab" data-view="my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>マイページ</button>
   </div>
 </nav>
@@ -562,6 +581,23 @@ function canPress(fid,cid){ return ["new","visit"].includes(pressState(fid,cid||
 /* 通うと育つ色：3回で水色、10回で金色 */
 const GRADES=[{n:3,name:"水色",ring:"#2FA4E7",bg:"#E9F6FE"},{n:10,name:"金色",ring:"#C9971C",bg:"#FFF7DD"}];
 function gradeOf(fid){ const n=visitDays(fid).length; return GRADES.filter(g=>n>=g.n).pop()||null; }
+/* 施設ごとのスタンプカード：来た日ごとに日付入りのスタンプが1個ずつ増える。10個で1枚、いっぱいになったら次の来店から2枚目
+   k＝SVGのidが重ならないようにする印、link＝見出しを押すとその施設のスタンプを開く、fresh＝いま押した分を動かす */
+const CARD_N=10;
+function facCardHTML(f,opt={}){
+  const days=visitDays(f.id); if(!days.length) return "";
+  const pages=Math.ceil(days.length/CARD_N), k=opt.k||"fc", md=d=>d.slice(2).replace(/-/g,".");
+  const page=(p,top)=>{
+    const ds=days.slice(p*CARD_N,(p+1)*CARD_N);
+    const cells=Array.from({length:CARD_N},(_,i)=>{ const d=ds[i], n=p*CARD_N+i+1, g=GRADES.find(x=>x.n===n);
+      return d?`<div class="fslot${opt.fresh&&top&&i===ds.length-1?" fresh":""}" role="listitem" aria-label="${n}回目 ${d.replace(/-/g,".")}">${stampSVG(f,{date:Date.parse(d+"T12:00:00+09:00"),foot:md(d),k:k+n+"_"})}<span class="num">${md(d)}</span></div>`
+        :`<div class="fslot none" role="listitem" aria-label="${n}回目 まだ"><span class="em num"${g?` style="border-color:${g.ring};background:${g.bg};color:var(--ink)"`:""}>${n}</span><span>${g?g.name:"&nbsp;"}</span></div>`; }).join("");
+    const head=`<span class="nm">${esc(f.short)}</span><span class="no num">${pages>1?`${p+1}枚目<br>`:""}<b>${ds.length}</b> / ${CARD_N}</span>`;
+    return `<div class="fcard">${opt.link&&top?`<button type="button" class="fcard-h" data-stamp="${f.id}|">${head}</button>`:`<div class="fcard-h">${head}</div>`}<div class="fslots" role="list" aria-label="${esc(f.short)}のスタンプカード">${cells}</div></div>`;
+  };
+  const old=opt.fresh?"":Array.from({length:pages-1},(_,i)=>page(pages-2-i)).join("");
+  return page(pages-1,true)+(old?`<details class="fcard-old"><summary>いっぱいになったカードを見る（${pages-1}枚）</summary>${old}</details>`:"");
+}
 const TODAY_MSG="今日の分はもう押しています。スタンプは1日1回、日付が変わるとまた押せます。";
 function isSaucolle(f){ return Array.isArray(f.source)&&f.source.includes("saucolle"); }
 function campById(id){ return S.campaigns.find(c=>c.id===id); }
@@ -1237,13 +1273,13 @@ function readAddrForm(fm){
 }
 
 function celebrate(f,s,wasNew,isNew=true){
-  const c=s.cid?campById(s.cid):null, vn=visitDays(f.id).length, gr=GRADES.find(g=>g.n===vn), counts=isNew||byVisits(c);
+  const c=s.cid?campById(s.cid):null, vn=visitDays(f.id).length, gr=GRADES.find(g=>g.n===vn), counts=isNew||byVisits(c), card=!c&&!isNew&&repeatOK();   // 2回目以降は、貯まっていくカードを見せる
   const n=c?campStamps(c.id).length:gotSet().size;
   const tier=c&&counts&&c.tiers.find(t=>t.n===n);
   const el=document.createElement("div"); el.className="get"; el.setAttribute("role","dialog"); el.setAttribute("aria-label","スタンプを獲得しました");
   el.innerHTML=`<div class="head">${!isNew?"WELCOME BACK":c?"CAMPAIGN STAMP":"NEW STAMP"}</div>
-    <div class="paper">${stampSVG(f,{date:s.t,k:"g",label:c?c.stampLabel:BASE_LABEL,camp:c})}</div>
-    <div class="title">${esc(f.short)}</div>
+    ${card?`<div class="gcard">${facCardHTML(f,{k:"g",fresh:true})}</div>`:`<div class="paper">${stampSVG(f,{date:s.t,k:"g",label:c?c.stampLabel:BASE_LABEL,camp:c})}</div>`}
+    ${card?"":`<div class="title">${esc(f.short)}</div>`}
     <div class="small">${fmtDate(s.t)} ${fmtTime(s.t)}${s.dist!=null?`　施設まで${fmtDist(s.dist)}`:""}${s.demo?"　※デモ":""}</div>
     ${vn>1?`<div style="font-weight:900;font-size:18px">この施設 ${vn}回目の来店</div>${gr?`<div class="small">スタンプ帳のスタンプが${gr.name}に育ちました</div>`:""}`:""}
     ${!counts?`<div class="small">来店の記録を残しました（${c?"キャンペーンのスタンプ":"集めた施設"}の数は変わりません）</div>`:c?`<div class="small">${esc(c.name)}：${n}個目${wasNew?"（コレクションにも追加）":""}</div>`:`<div class="small">コレクション ${n} / ${S.facilities.length} 施設</div>`}
@@ -1251,7 +1287,7 @@ function celebrate(f,s,wasNew,isNew=true){
     <button class="btn btn-sky" id="getClose">${c?"キャンペーンのカードを見る":"スタンプ帳を見る"}</button>`;
   document.body.appendChild(el);
   try{ navigator.vibrate && navigator.vibrate([30,40,80]); }catch(e){}
-  el.querySelector("#getClose").onclick=()=>{ el.remove(); c?go("camp",c.id):go("book"); };
+  el.querySelector("#getClose").onclick=()=>{ el.remove(); if(card) S.bookMode="card"; c?go("camp",c.id):go("book"); };
   el.addEventListener("click",e=>{ if(e.target===el) el.remove(); });
 }
 
@@ -1415,8 +1451,9 @@ function renderHome(){
 function renderBook(){
   const got=gotSet(), list=S.facilities;
   // タブは「押した順・施設ごと・キャンペーンごと」。押した順は、キャンペーンのQRで押したスタンプもそのキャンペーンのデザインで一緒に並べる
-  if(!["order","fixed","camp"].includes(S.bookMode)) S.bookMode="order";
-  const seg=`<div class="seg"><button class="${S.bookMode==="order"?"on":""}" data-bookmode="order">押した順</button><button class="${S.bookMode==="fixed"?"on":""}" data-bookmode="fixed">施設ごと</button><button class="${S.bookMode==="camp"?"on":""}" data-bookmode="camp">キャンペーンごと</button></div>`;
+  // 「カード」は施設ごとのスタンプカード（来た日のスタンプが貯まる。来店スタンプを使える人だけ）
+  if(!["order","fixed","camp",...(repeatOK()?["card"]:[])].includes(S.bookMode)) S.bookMode="order";
+  const seg=`<div class="seg${repeatOK()?" seg4":""}"><button class="${S.bookMode==="order"?"on":""}" data-bookmode="order">押した順</button>${repeatOK()?`<button class="${S.bookMode==="card"?"on":""}" data-bookmode="card">カード</button>`:""}<button class="${S.bookMode==="fixed"?"on":""}" data-bookmode="fixed">施設ごと</button><button class="${S.bookMode==="camp"?"on":""}" data-bookmode="camp">${repeatOK()?"キャンペーン":"キャンペーンごと"}</button></div>`;
   const slotHTML=(s,i,k,c)=>{ const f=S.F[s.fid]; if(!f) return ""; return `<button class="slot got" data-stamp="${f.id}|${c?c.id:""}|${s.t}">${c?stampSVG(f,{date:s.t,k:k+i,label:c.stampLabel,camp:c}):stampSVG(f,{date:s.t,k:k+i})}<span class="lbl">${i+1}. ${esc(f.short)}</span></button>`; };
   let body;
   if(S.bookMode==="camp"){
@@ -1425,6 +1462,9 @@ function renderBook(){
       return `<div style="margin-top:${j?22:14}px"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:8px"><h3 style="margin:0">${esc(c.name)}</h3><span class="small muted num">${cs.length}個</span><button class="small" style="margin-left:auto;appearance:none;border:0;background:none;color:var(--navy);font-weight:700;cursor:pointer" data-camp="${esc(c.id)}">カードを見る ›</button></div>
       <div class="book">${cs.map((s,i)=>slotHTML(s,i,"b"+j+"_",c)).join("")}</div></div>`; }).join("")
       :`<div class="empty">キャンペーンのスタンプはまだありません。キャンペーンの対象施設でQRコードを読み取ると、ここに貯まります。</div>`;
+  } else if(S.bookMode==="card"){
+    const last=id=>visitDays(id).slice(-1)[0]||"", fs=[...new Set(S.visits.map(v=>v.fid))].map(id=>S.F[id]).filter(Boolean).sort((a,b)=>last(b.id).localeCompare(last(a.id)));
+    body=fs.length?`<p class="small muted" style="margin:10px 0 0">同じ施設に行くたびに、その日のスタンプが1個ずつ貯まります（1日1個）。</p>${fs.map((f,i)=>facCardHTML(f,{k:"bc"+i+"_",link:true})).join("")}`:`<div class="empty">まだスタンプがありません。</div>`;
   } else if(S.bookMode==="order"){
     // キャンペーンのQRで押すと、その施設のふつうのスタンプ（初めての施設ならコレクション分）も自動で押された扱いにして、両方並べる
     const first=new Set(collection()), ord=[];
@@ -1574,7 +1614,7 @@ function howtoHTML(c){
 }
 /* TOP：サウナコレクション（ふだんのスタンプ帳）の遊び方 */
 function playHTML(){
-  return stepsBox("遊び方",[["pin","サウナへ","地図で<br>施設を探す"],["here","近くで押す",`${RULES.radius}m以内で<br>現在地ON`],["book","スタンプ帳へ","1施設1個<br>全国制覇へ"]]);
+  return stepsBox("遊び方",[["pin","サウナへ","名前や地図で<br>施設を探す"],["here","近くで押す",`${RULES.radius}m以内で<br>現在地ON`],["book","スタンプ帳へ","1施設1個<br>全国制覇へ"]]);
 }
 function renderCamp(){
   const c=S.campId&&campById(S.campId);
@@ -1688,7 +1728,7 @@ function openBaseStamp(fid){
     <h3 style="margin:4px 0 0;text-align:center">${esc(f.name)}</h3>
     <div class="stamp-when"><span class="small muted">はじめて押した日時</span><b class="num">${fmtYMDHM(st.t)}</b>${today?`<span class="today">今日</span>`:""}${st.demo?`<span class="small muted">（デモ）</span>`:""}</div>
     ${!repeatOK()?"":`<div class="vcount">この施設の来店 <b class="num">${days.length}</b> 回${ng&&ps!=="already"?`<br><span class="small muted">あと${ng.n-days.length}回で、スタンプが${ng.name}に育ちます</span>`:""}</div>`}
-    ${days.length>1?`<div class="vlist num" aria-label="来店した日">${days.slice(-10).reverse().map(d=>`<span>${d.replace(/-/g,".")}</span>`).join("")}${days.length>10?`<span>ほか${days.length-10}回</span>`:""}</div>`:""}
+    ${repeatOK()?facCardHTML(f,{k:"sc"}):""}
     <p class="small muted" style="margin:6px 0 0;text-align:center">サウナコレクションの${idx}施設目のスタンプです${c?`（${esc(c.name)}のQRで押しました）`:""}</p>
     ${ps==="today"?`<div class="verdict ok">今日の来店は記録しました。</div>${nextDayHTML()}`:ps==="visit"&&!f.pending?`<button class="btn btn-primary btn-stamp btn-block" data-push="${f.id}" style="margin-top:12px">今日の来店スタンプを押す</button>`:""}
     <div class="actions" style="margin-top:14px"><button class="btn btn-line" data-open="${f.id}">施設の情報を見る</button><button class="btn btn-line" data-closelayer="1">閉じる</button></div></div></div>`;
@@ -1716,26 +1756,45 @@ function drawMap(id, facs, got, near){
     // 現在地のまわり半径5kmを最初に見せる。5km内が5施設未満なら、近い順に5施設が入るまで広げる
     const ds=facs.filter(f=>!f.pending).map(f=>distM(S.pos,f)).sort((a,b)=>a-b);
     const r=Math.max(5000, (ds[Math.min(4,ds.length-1)]||0)*1.1);
-    m.fitBounds(L.latLng(S.pos.lat,S.pos.lng).toBounds(r*2),{padding:[10,10]});
-  } else if(pts.length) m.fitBounds(pts,{padding:[20,20]});
+    m.fitBounds(L.latLng(S.pos.lat,S.pos.lng).toBounds(r*2),{padding:[10,10],animate:false});
+  } else if(pts.length) m.fitBounds(pts,{padding:[20,20],animate:false});
 }
+/* 検索用にそろえる：全角半角・大文字小文字・ひらがなカタカナ・空白の違いを無視する */
+function searchKey(x){ return (x||"").normalize("NFKC").toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60)).replace(/\s+/g,""); }
+/* 施設の検索：空白で区切った言葉をすべて含む施設。施設名に当たったものを先に、地名だけに当たったものを後に */
+function searchFacilities(list,query){
+  const ws=query.normalize("NFKC").split(/\s+/).map(searchKey).filter(Boolean); if(!ws.length) return list;
+  const hit=[];
+  for(const x of list){ const f=x.f, nm=searchKey(f.name)+"\n"+searchKey(f.short), all=nm+"\n"+searchKey((f.pref||"")+(f.city||""))+"\n"+searchKey(REGION[f.region].name);
+    // 「京都」で「東京都」が出ないように、東京都の施設では都道府県名を外して見る
+    const has=w=>f.pref==="東京都"&&w.startsWith("京都")?(nm+"\n"+searchKey(f.city)).includes(w):all.includes(w);
+    if(ws.every(has)) hit.push([ws.every(w=>nm.includes(w))?0:1,x]); }
+  return hit.sort((a,b)=>a[0]-b[0]).map(h=>h[1]);
+}
+/* 検索タブ：施設名の検索欄をいちばん上に出す（2026-12-30 Kakeru）。文字が入っている間は、地図の代わりに検索結果を出す。
+   検索欄は入力中に作り直さない（日本語の変換が途切れるため）。書き換えるのは #mapBody だけ */
 function renderMap(){
   const c=S.mapCamp&&campById(S.mapCamp);
   const base=c?campFacilities(c):S.facilities;
   const got=c?new Set(campStamps(c.id).map(s=>s.fid)):gotSet();
-  const q=S.query.trim().toLowerCase();
-  let list=withDist(base).filter(({f})=>!q||f.name.toLowerCase().includes(q)||REGION[f.region].name.includes(q));
-  list.sort((a,b)=>S.pos?a.d-b.d:REGIONS.findIndex(r=>r.id===a.f.region)-REGIONS.findIndex(r=>r.id===b.f.region));
-  const rowsEl=$("#view-map").querySelector("#spotRows");
-  const rows=list.length?list.map(rowHTML).join(""):`<div class="empty">「${esc(S.query)}」に当てはまる施設はありません。</div>`;
-  if(rowsEl){ rowsEl.innerHTML=rows; return; }
-  const sel=`<select id="mapCamp" aria-label="表示する施設" style="margin-bottom:10px"><option value="">すべての施設（${S.facilities.length}）</option>${S.campaigns.map(x=>`<option value="${x.id}" ${x.id===S.mapCamp?"selected":""}>キャンペーン：${esc(x.name)}（${campFacilities(x).length}）</option>`).join("")}</select>`;
+  const q=S.query.trim();
+  if(!$("#q")){
+    const sel=`<select id="mapCamp" aria-label="表示する施設"><option value="">すべての施設（${S.facilities.length}）</option>${S.campaigns.map(x=>`<option value="${x.id}" ${x.id===S.mapCamp?"selected":""}>キャンペーン：${esc(x.name)}（${campFacilities(x).length}）</option>`).join("")}</select>`;
+    $("#view-map").innerHTML=`<div class="card"><h2>施設をさがす<span class="small muted num" style="margin-left:auto;font-weight:500">${base.length}施設</span></h2>
+    <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input class="search" id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="施設名・地名で検索" value="${esc(S.query)}" aria-label="施設名・地名で検索"><button type="button" id="qClear" aria-label="検索の文字を消す" hidden>×</button></div>
+    ${sel}<div id="mapBody" style="margin-top:10px"></div></div>`;
+  }
+  $("#qClear").hidden=!S.query;
+  const body=$("#mapBody");
+  if(!q&&S.mapMode==="map"&&$("#map")) return; // 地図は表示中に描き直さない
+  clearMaps();
   const seg=`<div class="seg"><button class="${S.mapMode==="map"?"on":""}" data-mapmode="map">地図</button><button class="${S.mapMode==="list"?"on":""}" data-mapmode="list">一覧</button></div>`;
-  $("#view-map").innerHTML=`<div class="card"><h2>施設をさがす<span class="small muted num" style="margin-left:auto;font-weight:500">${base.length}施設</span></h2>
-    ${sel}${seg}
-    ${S.mapMode==="map"?`<div id="map" class="lmap" role="region" aria-label="施設の地図"></div><p class="small muted" style="margin:8px 0 0">水色のピンはスタンプ取得済みの施設です。${base.some(f=>f.pending)?`位置を確認中の${base.filter(f=>f.pending).length}施設は、一覧にだけ表示しています。`:""}</p>`:
-    `<input class="search" id="q" type="search" placeholder="施設名・地方で探す" value="${esc(S.query)}" aria-label="施設を検索" style="margin-top:10px"><div class="rows" id="spotRows" style="margin-top:8px">${rows}</div>`}</div>`;
-  if(S.mapMode==="map") drawMap("map", base, got, !c);
+  if(!q&&S.mapMode==="map"){
+    body.innerHTML=`${seg}<div id="map" class="lmap" role="region" aria-label="施設の地図"></div><p class="small muted" style="margin:8px 0 0">水色のピンはスタンプ取得済みの施設です。${base.some(f=>f.pending)?`位置を確認中の${base.filter(f=>f.pending).length}施設は、一覧にだけ表示しています。`:""}</p>`;
+    return drawMap("map", base, got, !c);
+  }
+  const list=searchFacilities(withDist(base).sort((a,b)=>S.pos?a.d-b.d:REGIONS.findIndex(r=>r.id===a.f.region)-REGIONS.findIndex(r=>r.id===b.f.region)),q);
+  body.innerHTML=`${q?`<div class="small muted num" role="status">「${esc(q)}」の検索結果 ${list.length}施設</div>`:seg}<div class="rows" id="spotRows" style="margin-top:8px">${list.length?list.map(rowHTML).join(""):`<div class="empty">当てはまる施設はありません。${c?"上の欄を「すべての施設」にすると、ほかの施設も探せます。":"名前の一部だけでも探せます。"}</div>`}</div>`;
 }
 /* マイページ：アカウント・自分の記録・あそびかた */
 function myStatsHTML(){
@@ -1933,7 +1992,7 @@ function route(){
 /* ============ イベント ============ */
 document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.tier){ e.preventDefault(); const [c,n]=e.target.dataset.tier.split("|"); openTier(c,+n); } });
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-area],[data-view],[data-push],[data-open],[data-stamp],[data-camp],[data-demoqr],[data-testqr],[data-region],[data-bookmode],[data-mapmode],[data-perk],[data-cardmore],[data-cal],[data-calday],[data-nextday],[data-login],[data-apply],[data-applydo],[data-unapply],[data-closelayer],[data-scan],[data-tier],#profEdit,#contactOpen,#contactSend,#loginOpen,#loginOpen2,#logoutAsk,#logoutDo,#logoutCancel,#locate,#demoGo,#demoToggle,#previewToggle,#resetAsk,#resetDo,#resetCancel,#qrCancel");
+  const t=e.target.closest("[data-area],[data-view],[data-push],[data-open],[data-stamp],[data-camp],[data-demoqr],[data-testqr],[data-region],[data-bookmode],[data-mapmode],[data-perk],[data-cardmore],[data-cal],[data-calday],[data-nextday],[data-login],[data-apply],[data-applydo],[data-unapply],[data-closelayer],[data-scan],[data-tier],#profEdit,#contactOpen,#contactSend,#loginOpen,#loginOpen2,#logoutAsk,#logoutDo,#logoutCancel,#locate,#demoGo,#demoToggle,#previewToggle,#resetAsk,#resetDo,#resetCancel,#qrCancel,#qClear");
   if(!t) return;
   if(t.dataset.view){ e.preventDefault(); return go(t.dataset.view); }
   if(t.dataset.push){ if(needsGPS(t.dataset.cid||null)){ t.disabled=true; t.textContent="現在地を確かめています…"; } return tryStamp(t.dataset.push, t.dataset.cid||null); }
@@ -1946,7 +2005,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.area){ S.region=t.dataset.area; S.bookMode="fixed"; S.bookPref=""; return go("book"); }   // TOPのエリアから、スタンプ帳のその地方へ
   if(t.dataset.region){ S.region=t.dataset.region; S.bookPref=""; return render(); }
   if(t.dataset.bookmode){ S.bookMode=t.dataset.bookmode; return render(); }
-  if(t.dataset.mapmode){ S.mapMode=t.dataset.mapmode; clearMaps(); $("#view-map").innerHTML=""; return renderMap(); }
+  if(t.dataset.mapmode){ S.mapMode=t.dataset.mapmode; return renderMap(); }
   if(t.dataset.cal){ const [y,m]=(S.calM||jstDate(Date.now()).slice(0,7)).split("-").map(Number); S.calM=new Date(Date.UTC(y,m-1+ +t.dataset.cal,1)).toISOString().slice(0,7); S.calD=null; return renderMy(); }
   if(t.dataset.calday){ S.calD=S.calD===t.dataset.calday?null:t.dataset.calday; return renderMy(); }
   if(t.dataset.nextday){ t.disabled=true; testNextDay().catch(err=>{ console.warn(err); toast("日付を進められませんでした"); t.disabled=false; }); return; }
@@ -1984,6 +2043,7 @@ document.addEventListener("click",e=>{
   if(t.id==="logoutAsk"){ $("#logoutConfirm").hidden=false; return; }
   if(t.id==="logoutCancel"){ $("#logoutConfirm").hidden=true; return; }
   if(t.id==="logoutDo"){ t.disabled=true; SERVER.logout().then(()=>{ closeLayer(); render(); toast("ログアウトしました"); }).catch(err=>{ console.warn(err); toast("ログアウトできませんでした"); render(); }); return; }
+  if(t.id==="qClear"){ S.query=""; const i=$("#q"); i.value=""; renderMap(); i.focus(); return; }
   if(t.id==="locate"){ if(S.pos&&S.pos.demo){ S.pos=null; S.locState="idle"; } getPosition().catch(()=>{}); return; }
   if(t.id==="demoGo"){ demoTeleport($("#demoSel").value); toast("デモ位置に移動しました"); return; }
   if(t.id==="previewToggle"){ setPreview(!PREVIEW); clearMaps(); $("#view-camp").innerHTML=""; render(); toast(PREVIEW?"この端末だけ、開催中の表示にしました":"本来の表示に戻しました"); return; }
@@ -1996,7 +2056,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{ if(e.target.id==="q"){ S.query=e.target.value; renderMap(); } if(e.target.id==="cfQ"){ S.cfq=e.target.value; const c=campById(S.campId); if(c) $("#cfList").innerHTML=campFacListHTML(c); } });
 document.addEventListener("change",e=>{ if(e.target.id==="cfPref"){ S.cfpref=e.target.value; const c=campById(S.campId); if(c) $("#cfList").innerHTML=campFacListHTML(c); return; } if(e.target.id==="bookPref"){ S.bookPref=e.target.value; renderBook(); return; } if(e.target.id==="mapCamp"){ S.mapCamp=e.target.value; clearMaps(); $("#view-map").innerHTML=""; renderMap(); } });
-document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeLayer(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeLayer(); if(e.key==="Enter"&&e.target.id==="q"&&!e.isComposing&&e.keyCode!==229) e.target.blur(); }); // 検索欄の確定でキーボードを閉じる
 // 下から出るシートは、下へスワイプして閉じる（中身が一番上までスクロールされているとき）
 (()=>{
   let d=null;
